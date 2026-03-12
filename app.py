@@ -20,9 +20,15 @@ if 'generated_content' not in st.session_state:
 
 # 侧边栏配置
 with st.sidebar:
+
+
     st.title("⚙️ 系统配置")
 
-    api_key = st.text_input("API密钥", st.secrets["api_key"] if "api_key" in st.secrets else "", type="password")
+    try:
+        default_key = st.secrets.get("api_key", "")
+    except Exception:
+        default_key = ""
+    api_key = st.text_input("API密钥", value=default_key, type="password")
     base_url = st.text_input("API地址", value="https://api.siliconflow.cn/v1")
     model = st.selectbox("选择模型", ["deepseek-ai/DeepSeek-V3", "Qwen/Qwen2.5-72B-Instruct"])
     temperature = st.slider("创造性(temperature)", 0.0, 2.0, 0.8)
@@ -167,12 +173,18 @@ with tab3:
                                    height=150)
 
         if st.button("🚀 开始生成", use_container_width=True, type="primary"):
-            if not instruction:
+            if not api_key:
+                st.error("请输入 API 密钥！请在左侧系统配置中填写")
+            elif not instruction:
                 st.error("请输入写作指令")
             else:
                 with st.spinner("正在构思情节..."):
-                    # 组装上下文
+                    # 在这里创建客户端，确保使用最新的密钥
+                    client = OpenAI(api_key=api_key, base_url=base_url)
+
+                    # 组装上下文（后面的代码保持不变）
                     context_parts = []
+                    # ... 后面不变
 
                     # 添加选中的人物设定
                     for char_name in scene_chars:
